@@ -1,0 +1,50 @@
+[
+  {
+    "question": "What are the 4Ds of AI fluency?",
+    "source": "ai-fluency.md",
+    "keywords": ["delegation", "discernment", "diligence"]
+  },
+  {
+    "question": "What is BM25?",
+    "source": "building-with-the-claude-api.md",
+    "keywords": ["keyword", "rare"]
+  },
+  {
+    "question": "What are the two ways to grade outputs in a prompt evaluation?",
+    "source": "building-with-the-claude-api.md",
+    "keywords": ["code-based", "model-based"]
+  },
+  {
+    "question": "What does Claude Code do in plan mode?",
+    "source": "claude-code-101.md",
+    "keywords": ["explore", "before"]
+  },
+  {
+    "question": "What information comes back from a messages.create call?",
+    "source": "claude-platform-101.md",
+    "keywords": ["content blocks", "stop reason", "tokens"]
+  },
+  {
+    "question": "What is the running time of binary search, and what does it do to the list at each step?",
+    "source": "cs50x.md",
+    "keywords": ["O(log n)", "halves"]
+  },
+  {
+    "question": "What causes a memory leak in C?",
+    "source": "cs50x.md",
+    "keywords": ["malloc", "free"]
+  },
+  {
+    "question": "What do the IF and Switch nodes do in n8n?",
+    "source": "n8n-automation.md",
+    "keywords": ["true", "false", "paths"]
+  },
+  {
+    "question": "What is the capital of Australia?",
+    "expected_answer": "I don't know from my notes"
+  },
+  {
+    "question": "How does photosynthesis work?",
+    "expected_answer": "I don't know from my notes"
+  }
+]

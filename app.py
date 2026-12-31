@@ -11,6 +11,7 @@ import anthropic
 import streamlit as st
 from dotenv import load_dotenv
 
+from answer import MODEL, answer_question
 from quiz import (
     MAX_QUESTIONS,
     MIN_QUESTIONS,
@@ -20,42 +21,16 @@ from quiz import (
     create_quiz,
     score,
 )
-from search import Chunk, NoteIndex, format_chunks, load_notes
+from search import Chunk, NoteIndex, load_notes
 
 BASE_DIR = Path(__file__).parent
 NOTES_DIR = BASE_DIR / "notes"
-
-# Haiku is cheap and enough for short answers. For stronger answers, try "claude-sonnet-5-6",
-# but that model rejects the forced tool_choice in quiz.py with a 400 error.
-MODEL = "claude-haiku-5-5"
-DONT_KNOW = "I don't know from my notes"
-SYSTEM_PROMPT = f"""You answer questions using the user's study notes.
-- Answer only from the notes provided. Do not use outside knowledge.
-- Name the source note (its file name) for each point.
-- If the answer isn't in the notes, say exactly: "{DONT_KNOW}"."""
 
 
 # Rebuilds only when the notes change, because Streamlit reruns this file on every click.
 @st.cache_resource(max_entries=1)
 def build_index(notes: dict[str, str]) -> NoteIndex:
     return NoteIndex(notes)
-
-
-def ask_claude(question: str, chunks: list[Chunk]) -> str:
-    """Send the question and the chunks to Claude and return its answer."""
-    response = anthropic.Anthropic().messages.create(
-        model=MODEL,
-        max_tokens=16000,  # An upper limit that includes Claude's thinking.
-        system=SYSTEM_PROMPT,
-        messages=[{"role": "user", "content": f"{format_chunks(chunks)}\n\nQuestion: {question}"}],
-    )
-    if response.stop_reason == "refusal":
-        return "Claude declined to answer this question."
-    # The response can also hold thinking blocks, so keep only the text.
-    answer = "".join(block.text for block in response.content if block.type == "text")
-    if response.stop_reason == "max_tokens":
-        answer += "\n\n*(The answer was cut off because it was too long.)*"
-    return answer
 
 
 @contextmanager
@@ -76,15 +51,13 @@ def show_api_errors() -> Iterator[None]:
 def show_answer(question: str, chunks: list[Chunk]) -> None:
     """Show Claude's answer, or a clear message when there can't be one."""
     st.subheader("Answer")
-    if not chunks:
-        st.markdown(DONT_KNOW)
-        return
-    if not os.getenv("ANTHROPIC_API_KEY"):
+    # With no chunks, Claude isn't called, so no key is needed.
+    if chunks and not os.getenv("ANTHROPIC_API_KEY"):
         st.warning("Add ANTHROPIC_API_KEY to your .env file to get an answer.")
         return
     with show_api_errors():
         with st.spinner("Asking Claude..."):
-            answer = ask_claude(question, chunks)
+            answer = answer_question(question, chunks)
         st.markdown(answer)
 
 
@@ -92,7 +65,7 @@ def show_chunks(chunks: list[Chunk]) -> None:
     """Show the chunks the search found, with their file name and heading."""
     st.subheader("Chunks found in your notes")
     if not chunks:
-        st.info("No chunk shares a word with this question.")
+        st.info("No chunk shares a key word with this question.")
     for chunk in chunks:
         with st.container(border=True):
             st.markdown(f"**`{chunk.file}`** · {chunk.heading}")
