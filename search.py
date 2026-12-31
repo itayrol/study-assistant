@@ -70,6 +70,14 @@ def chunk_note(file: str, text: str) -> list[Chunk]:
     ]
 
 
+def format_chunks(chunks: list[Chunk]) -> str:
+    """Wrap each chunk in a tag that tells Claude its file and heading."""
+    return "\n\n".join(
+        f'<note file="{chunk.file}" heading="{chunk.heading}">\n{chunk.text}\n</note>'
+        for chunk in chunks
+    )
+
+
 def tokenize(text: str) -> list[str]:
     """Lowercase words without punctuation, so "BM25?" matches "BM25"."""
     return re.findall(r"\w+", text.lower())
