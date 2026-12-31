@@ -10,6 +10,12 @@ NOTE_SUFFIXES = {".md", ".txt"}
 CHUNK_WORDS = 300
 MIN_CHUNK_WORDS = 50
 TOP_K = 3
+# Common words match almost every chunk, so they hide the words that matter.
+# "if" is left out on purpose, because IF is also the name of an n8n node.
+STOP_WORDS = set(
+    "a an and are as at be by can do does for from how i in is it me my of on or that the "
+    "this to was what when where which who why with you your".split()
+)
 
 
 @dataclass(frozen=True)
@@ -79,8 +85,8 @@ def format_chunks(chunks: list[Chunk]) -> str:
 
 
 def tokenize(text: str) -> list[str]:
-    """Lowercase words without punctuation, so "BM25?" matches "BM25"."""
-    return re.findall(r"\w+", text.lower())
+    """Lowercase words without punctuation or stop words, so "BM25?" matches "BM25"."""
+    return [word for word in re.findall(r"\w+", text.lower()) if word not in STOP_WORDS]
 
 
 class NoteIndex:

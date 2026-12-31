@@ -65,7 +65,7 @@ def show_chunks(chunks: list[Chunk]) -> None:
     """Show the chunks the search found, with their file name and heading."""
     st.subheader("Chunks found in your notes")
     if not chunks:
-        st.info("No chunk shares a word with this question.")
+        st.info("No chunk shares a key word with this question.")
     for chunk in chunks:
         with st.container(border=True):
             st.markdown(f"**`{chunk.file}`** · {chunk.heading}")
