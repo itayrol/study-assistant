@@ -1,7 +1,6 @@
 """study-assistant: ask questions about your course notes and get sourced answers."""
 
 import os
-from collections import Counter
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -139,18 +138,6 @@ def show_quiz_section(notes: dict[str, str], index: NoteIndex) -> None:
         show_quiz(st.session_state["quiz"])
 
 
-def show_chunk_counts(notes: dict[str, str], index: NoteIndex) -> None:
-    chunk_counts = Counter(chunk.file for chunk in index.chunks)
-    # A Markdown table avoids st.dataframe, which needs pandas.
-    table = ["| File | Words | Chunks |", "| --- | ---: | ---: |"]
-    for name, text in notes.items():
-        table.append(f"| `{name}` | {len(text.split())} | {chunk_counts[name]} |")
-
-    st.subheader("Chunks per file")
-    st.markdown("\n".join(table))
-    st.markdown(f"**Total chunks: {len(index.chunks)}**")
-
-
 def main() -> None:
     load_dotenv(BASE_DIR / ".env")
 
@@ -158,9 +145,7 @@ def main() -> None:
     st.title("study-assistant")
 
     # Only check that the key exists. Never display it.
-    if os.getenv("ANTHROPIC_API_KEY"):
-        st.success("ANTHROPIC_API_KEY is loaded.")
-    else:
+    if not os.getenv("ANTHROPIC_API_KEY"):
         st.warning("ANTHROPIC_API_KEY is missing. Add it to your .env file.")
 
     notes = load_notes(NOTES_DIR)
@@ -179,7 +164,6 @@ def main() -> None:
         show_chunks(chunks)
 
     show_quiz_section(notes, index)
-    show_chunk_counts(notes, index)
 
 
 if __name__ == "__main__":
