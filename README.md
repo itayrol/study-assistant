@@ -33,6 +33,7 @@ Built with Python, Streamlit and the Claude API.
 | `search.py` | Splits the notes into chunks and searches them with BM25 |
 | `answer.py` | Asks Claude for an answer from the chunks |
 | `quiz.py` | Defines the quiz tool, checks Claude's quiz and scores it |
+| `access.py` | Asks for the password and limits Claude calls per session |
 | `evals/` | The test questions, the grading code and the latest results |
 | `notes/` | My course notes. Add your own `.md` or `.txt` files here |
 
@@ -76,9 +77,21 @@ Replace `your-key-here` with your key and save the file. Then start the app:
 
 The app opens at http://localhost:8501. Git ignores `.env`, so your key stays on your computer.
 
+## Deploy to Streamlit Community Cloud
+
+Create the app from this repository with `app.py` as the main file. Before you click Deploy, open **Advanced settings** and add both secrets:
+
+```toml
+ANTHROPIC_API_KEY = "your-key-here"
+APP_PASSWORD = "a-long-password"
+```
+
+- **Password:** visitors must enter `APP_PASSWORD` before they see the app. If it isn't set, as on your own computer, the app opens without one. Keep it above any `[section]` line, or the app won't find it.
+- **Limits:** each session can send 20 questions and create 3 quizzes. Refreshing the page starts a new session, so also set a monthly spend limit in the Claude Platform.
+
 ## Run the tests and the evaluation
 
-The tests cover the search, the quiz and the eval's grading. They need no API key.
+The tests cover the search, the quiz, the password, the limits and the eval's grading. They need no API key.
 
 | | Windows | Mac |
 | --- | --- | --- |
