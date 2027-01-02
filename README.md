@@ -8,6 +8,8 @@ Built with Python, Streamlit and the Claude API.
 
 ![The app answering a question about workflows and agents, with the source note named after each point](docs/screenshot.png)
 
+**Live demo:** https://study-assistant-9v4upz5bf8pa5qxl4pmkwy.streamlit.app/#study-assistant (password on request)
+
 ## How it works
 
 **1. Search.** The app splits each note into chunks by heading. BM25, a keyword search that gives rare words more weight, picks up to three chunks that best match the question. Common words like "what" and "the" are ignored.
