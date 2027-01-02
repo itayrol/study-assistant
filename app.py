@@ -10,6 +10,13 @@ import anthropic
 import streamlit as st
 from dotenv import load_dotenv
 
+from access import (
+    MAX_QUESTIONS_ASKED,
+    MAX_QUIZZES,
+    count_call,
+    limit_reached,
+    require_password,
+)
 from answer import MODEL, answer_question
 from quiz import (
     MAX_QUESTIONS,
@@ -54,6 +61,11 @@ def show_answer(question: str, chunks: list[Chunk]) -> None:
     if chunks and not os.getenv("ANTHROPIC_API_KEY"):
         st.warning("Add ANTHROPIC_API_KEY to your .env file to get an answer.")
         return
+    if chunks:
+        if limit_reached("question_count", MAX_QUESTIONS_ASKED):
+            st.info(f"You've reached the limit of {MAX_QUESTIONS_ASKED} questions per session.")
+            return
+        count_call("question_count")
     with show_api_errors():
         with st.spinner("Asking Claude..."):
             answer = answer_question(question, chunks)
@@ -73,6 +85,10 @@ def show_chunks(chunks: list[Chunk]) -> None:
 
 def make_quiz(file: str, count: int, chunks: list[Chunk]) -> None:
     """Create a quiz and save it, because Streamlit forgets variables on every click."""
+    # Check this first, so a visitor at the limit keeps their last quiz.
+    if limit_reached("quiz_count", MAX_QUIZZES):
+        st.info(f"You've reached the limit of {MAX_QUIZZES} quizzes per session.")
+        return
     st.session_state.pop("quiz", None)
     if not chunks:
         st.info("This note has no text to make a quiz from.")
@@ -80,6 +96,7 @@ def make_quiz(file: str, count: int, chunks: list[Chunk]) -> None:
     if not os.getenv("ANTHROPIC_API_KEY"):
         st.warning("Add ANTHROPIC_API_KEY to your .env file to create a quiz.")
         return
+    count_call("quiz_count")
     with show_api_errors():
         try:
             with st.spinner("Creating your quiz..."):
@@ -143,6 +160,7 @@ def main() -> None:
 
     st.set_page_config(page_title="study-assistant")
     st.title("study-assistant")
+    require_password()
 
     # Only check that the key exists. Never display it.
     if not os.getenv("ANTHROPIC_API_KEY"):
